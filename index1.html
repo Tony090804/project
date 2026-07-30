@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>사용자 참여형 미적분 시뮬레이터 (최종 수정본)</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f8fafc; padding: 20px; margin: 0; }
+        .control-panel { margin: 15px auto; padding: 15px; max-width: 850px; background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .formula-box { font-size: 1.25rem; font-weight: bold; color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: inline-block; min-width: 600px; }
+        .formula-waiting { color: #64748b; background: #f8fafc; border-color: #cbd5e1; }
+        .slope-box { font-size: 1.1rem; font-weight: bold; color: #ff3366; background: #fff1f2; border: 1px solid #fecdd3; padding: 8px 16px; border-radius: 6px; display: inline-block; margin-top: 10px; min-height: 22px; }
+        .btn-group { margin-top: 10px; }
+        .btn { padding: 10px 24px; font-size: 1rem; font-weight: bold; cursor: pointer; border: none; border-radius: 6px; margin: 0 5px; transition: 0.2s; }
+        .btn-active { background: #1e40af; color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn-inactive { background: #e2e8f0; color: #334155; }
+        canvas { background: white; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); cursor: crosshair; display: block; margin: 20px auto; }
+    </style>
+</head>
+<body>
+
+    <h2>📐 사용자 참여형 미적분 시뮬레이터</h2>
+    
+    <div class="control-panel">
+        <div class="formula-box formula-waiting" id="formulaText">Formula: f(x) = Waiting for 4th point... (0/4)</div>
+        <div class="btn-group">
+            <button id="btnEdit" class="btn btn-active" onclick="setMode('EDIT')">■ 점 위치 변경 모드</button>
+            <button id="btnDiff" class="btn btn-inactive" onclick="setMode('DIFF')">□ 실시간 미분 모드</button>
+        </div>
+        <div id="slopeContainer" style="display:none;"><div class="slope-box" id="slopeText"></div></div>
+    </div>
+
+    <canvas id="graphCanvas" width="800" height="450"></canvas>
+
+<script>
+const canvas = document.getElementById('graphCanvas');
+const ctx = canvas.getContext('2d');
+
+let points = [];          
+let currentMode = 'EDIT';   
+let isDragging = false;     
+let dragIndex = -1;       
+let mouseX = -1, mouseY = -1; 
+
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+const scale = 40; 
+
+function calculateLagrange(x) {
+    if (points.length < 4) return null;
+    let totalY = 0;
+    for (let i = 0; i < points.length; i++) {
+        let term = points[i].y;
+        for (let j = 0; j < points.length; j++) {
+            if (i !== j) {
+                term = term * (x - points[j].x) / (points[i].x - points[j].x);
+            }
+        }
+        totalY += term;
+    }
+    return totalY;
+}
+
+function calculateRealCoefficients() {
+    if (points.length < 4) return [0,0,0,0];
+    let poly = [0, 0, 0, 0]; 
+
+    for (let i = 0; i < points.length; i++) {
+        let xi = (points[i].x - centerX) / scale;
+        let yi = (centerY - points[i].y) / scale;
+
+        let denominator = 1;
+        let otherX = [];
+        for (let j = 0; j < points.length; j++) {
+            if (i !== j) {
+                let xj = (points[j].x - centerX) / scale;
+                denominator *= (xi - xj);
+                otherX.push(xj);
+            }
+        }
+
+        let c = yi / denominator;
+        let r1 = otherX[0], r2 = otherX[1], r3 = otherX[2];
+        
+        let x3_coef = 1;
+        let x2_coef = -(r1 + r2 + r3);
+        let x1_coef = (r1*r2 + r2*r3 + r3*r1);
+        let x0_coef = -(r1 * r2 * r3);
+
+        poly[3] += c * x3_coef;
+        poly[2] += c * x2_coef;
+        poly[1] += c * x1_coef;
+        poly[0] += c * x0_coef;
+    }
+    return poly;
+}
+
+function getDerivativeSlope(x) {
+    const dx = 0.001; 
+    const y1 = calculateLagrange(x);
+    const y2 = calculateLagrange(x + dx);
+    return (y2 - y1) / dx;
+}
+
+function setMode(mode) {
+    currentMode = mode;
+    if (mode === 'EDIT') {
+        document.getElementById('btnEdit').className = 'btn btn-active';
+        document.getElementById('btnDiff').className = 'btn btn-inactive';
+        document.getElementById('slopeContainer').style.display = 'none';
+        canvas.style.cursor = 'crosshair';
+    } else {
+        if (points.length < 4) {
+            alert("그래프가 완성되기 전에는 미분 모드로 전환할 수 없습니다! 점 4개를 먼저 찍어주세요.");
+            setMode('EDIT');
+            return;
+        }
+        document.getElementById('btnEdit').className = 'btn btn-inactive';
+        document.getElementById('btnDiff').className = 'btn btn-active';
+        document.getElementById('slopeContainer').style.display = 'inline-block';
+        canvas.style.cursor = 'pointer';
+    }
+    draw();
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
+    for(let i=0; i<canvas.width; i+=40) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke(); }
+    for(let i=0; i<canvas.height; i+=40) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(canvas.width,i); ctx.stroke(); }
+
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, centerY); ctx.lineTo(canvas.width, centerY);
+    ctx.moveTo(centerX, 0); ctx.lineTo(centerX, canvas.height);
+    ctx.stroke();
+
+    ctx.fillStyle = '#334155'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('0', centerX - 15, centerY + 15);
+    ctx.fillText('X', canvas.width - 15, centerY - 10);
+    ctx.fillText('Y', centerX + 10, 15);
+
+    if (points.length < 4) {
+        document.getElementById('formulaText').className = "formula-box formula-waiting";
+        document.getElementById('formulaText').innerText = `함수식: f(x) = 4번째 점을 기다리는 중... (${points.length}/4)`;
+        
+        points.forEach((p, idx) => {
+            ctx.fillStyle = '#0077ff'; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#475569'; ctx.font = '12px sans-serif'; ctx.fillText(`P${p.id}`, p.x + 10, p.y - 10);
+        });
+    }
+
+    if (points.length === 4) {
+        const coef = calculateRealCoefficients();
+        
+        const formatTerm = (val, power) => {
+            if (Math.abs(val) < 0.01) return ""; 
+            let sign = val >= 0 ? " + " : " - ";
+            let num = Math.abs(val).toFixed(2);
+            return `${sign}${num}${power}`;
+        };
+
+        let fStr = `f(x) = ${coef[3].toFixed(2)}x³` + formatTerm(coef[2], "x²") + formatTerm(coef[1], "x") + formatTerm(coef[0], "");
+        document.getElementById('formulaText').className = "formula-box";
+        document.getElementById('formulaText').innerText = `함수식: ${fStr}`;
+        
+        ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = 0; x < canvas.width; x++) {
+            let y = calculateLagrange(x);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        if (currentMode === 'DIFF' && mouseX >= 0 && mouseX <= canvas.width) {
+            let y = calculateLagrange(mouseX);
+            let slope = getDerivativeSlope(mouseX);
+            
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, slope * (0 - mouseX) + y);
+            ctx.lineTo(canvas.width, slope * (canvas.width - mouseX) + y);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ff3366';
+            ctx.beginPath(); ctx.arc(mouseX, y, 5, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = '#1e40af'; ctx.font = 'bold 13px sans-serif';
+            let mathX = ((mouseX - centerX) / scale).toFixed(2);
+            let mathY = ((centerY - y) / scale).toFixed(2);
+            ctx.fillText(`(${mathX}, ${mathY})`, mouseX + 12, y - 10);
+
+            document.getElementById('slopeText').innerText = `실시간 미분: 현재 지점에서의 접선의 기울기(미분계수 m) = ${(-slope).toFixed(3)}`;
+        }
+    }
+}
+
+canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mX = e.clientX - rect.left;
+    const mY = e.clientY - rect.top;
+
+    if (points.length < 4) {
+        let finalX = mX;
+        while (points.some(p => Math.abs(p.x - finalX) < 5)) { finalX += 5; } 
+        points.push({ x: finalX, y: mY, id: points.length + 1 });
+        points.sort((a, b) => a.x - b.x);
+        draw();
+        return;
+    }
+
+    if (currentMode === 'EDIT') {
+        let closestDist = Infinity;
+        points.forEach((p, idx) => {
+            let dist = Math.abs(p.x - mX);
+            if (dist < closestDist) {
+                closestDist = dist;
+                dragIndex = idx;
+            }
+        });
+        isDragging = true;
+    }
+});
+
+canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = e.clientX - rect.left;
+    mouseY = e.clientY - rect.top;
+
+    if (currentMode === 'EDIT' && isDragging && dragIndex !== -1) {
+        points[dragIndex].y = mouseY;
+        draw();
+    } else if (currentMode === 'DIFF') {
+        draw();
+    }
+});
+
+canvas.addEventListener('mouseup', () => { isDragging = false; dragIndex = -1; });
+canvas.addEventListener('mouseleave', () => { isDragging = false; dragIndex = -1; mouseX = -1; draw(); });
+
+draw();
+</script>
+</body>
+</html>
