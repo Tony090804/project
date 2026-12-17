@@ -655,12 +655,15 @@ function drawGrid() {
     }
 
     // 가로 격자
+    const gridOffsetY = 24; // 이동량 (픽셀)
 
     for (let y = 0; y <= canvas.height; y += scale) {
 
+        const shiftedY = y + gridOffsetY;
+
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
+        ctx.moveTo(0, shiftedY);
+        ctx.lineTo(canvas.width, shiftedY);
         ctx.stroke();
 
     }
