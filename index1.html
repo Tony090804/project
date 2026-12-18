@@ -1,16 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>사용자 참여형 미적분 시뮬레이터</title>
-
 <style>
-* {
-    box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 body {
     font-family: sans-serif;
     text-align: center;
@@ -18,11 +13,7 @@ body {
     padding: 20px;
     margin: 0;
 }
-
-h2 {
-    color: #1e293b;
-}
-
+h2 { color: #1e293b; }
 .control-panel {
     margin: 15px auto;
     padding: 15px;
@@ -31,7 +22,6 @@ h2 {
     border-radius: 12px;
     box-shadow: 0 4px 6px rgba(0,0,0,0.05);
 }
-
 .formula-box {
     font-size: 1.2rem;
     font-weight: bold;
@@ -43,13 +33,11 @@ h2 {
     margin-bottom: 10px;
     overflow-wrap: anywhere;
 }
-
 .formula-waiting {
     color: #64748b;
     background: #f8fafc;
     border-color: #cbd5e1;
 }
-
 .btn {
     padding: 10px 20px;
     font-size: 1rem;
@@ -60,33 +48,14 @@ h2 {
     margin: 5px;
     transition: 0.2s;
 }
-
-.btn-active {
-    background: #1e40af;
-    color: white;
-}
-
-.btn-inactive {
-    background: #e2e8f0;
-    color: #334155;
-}
-
 .btn-complete {
     background: #16a34a;
     color: white;
     width: 100%;
     margin: 10px 0 0;
 }
-
-.btn-complete:hover {
-    background: #15803d;
-}
-
-.btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
+.btn-complete:hover { background: #15803d; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .slope-box {
     font-size: 1.05rem;
     font-weight: bold;
@@ -96,8 +65,8 @@ h2 {
     padding: 10px;
     border-radius: 6px;
     margin-top: 10px;
+    line-height: 1.6;
 }
-
 .workspace {
     display: flex;
     justify-content: center;
@@ -106,31 +75,15 @@ h2 {
     max-width: 1150px;
     margin: 20px auto;
 }
-
-.graph-area {
-    flex: 1;
-    min-width: 0;
-}
-
-.coordinate-info {
-    background: #eff6ff;
-    color: #1e40af;
-    padding: 10px;
-    border-radius: 8px;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
+.graph-area { flex: 1; min-width: 0; }
 canvas {
     width: 100%;
     height: auto;
     background: white;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
-    cursor: crosshair;
     display: block;
 }
-
 .point-panel {
     width: 250px;
     flex-shrink: 0;
@@ -140,38 +93,32 @@ canvas {
     padding: 15px;
     text-align: left;
 }
-
 .point-panel h3 {
     margin-top: 0;
     color: #1e40af;
     text-align: center;
 }
-
 .point-item {
     border: 1px solid #e2e8f0;
     padding: 10px;
     border-radius: 8px;
     margin-bottom: 10px;
 }
-
 .point-name {
     font-weight: bold;
     margin-bottom: 8px;
     color: #1e40af;
 }
-
 .input-row {
     display: flex;
     align-items: center;
     gap: 5px;
     margin-top: 5px;
 }
-
 .input-row label {
     width: 15px;
     font-weight: bold;
 }
-
 .input-row input {
     width: 100%;
     min-width: 0;
@@ -180,98 +127,89 @@ canvas {
     border-radius: 5px;
     font-size: 0.95rem;
 }
-
 .help-text {
     color: #64748b;
     font-size: 0.85rem;
     line-height: 1.5;
 }
+.derivative-panel {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    text-align: left;
+}
+.derivative-panel label {
+    display: block;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 6px;
+}
+.derivative-panel input {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 1rem;
+}
 
+ .graph-hint {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
 @media (max-width: 850px) {
-    .workspace {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .point-panel {
-        width: 100%;
-    }
+    .workspace { flex-direction: column; align-items: stretch; }
+    .point-panel { width: 100%; }
 }
 </style>
 </head>
-
 <body>
 
 <h2>📐 사용자 참여형 미적분 시뮬레이터</h2>
 
 <div class="control-panel">
-
     <div class="formula-box formula-waiting" id="formulaText">
-        함수식: 점 4개를 입력해주세요. (0/4)
-    </div>
-
-    <div>
-        <button id="btnEdit" class="btn btn-active"
-        onclick="setMode('EDIT')">
-            ■ 점 위치 변경 모드
-        </button>
-
-        <button id="btnDiff" class="btn btn-inactive"
-        onclick="setMode('DIFF')">
-            □ 실시간 미분 모드
-        </button>
+        함수식: 네 점의 좌표를 입력하고 그래프를 생성해주세요.
     </div>
 
     <div id="slopeContainer" style="display:none;">
-        <div class="slope-box" id="slopeText">
-            미분계수
+        <div class="derivative-panel">
+            <label for="derivativeX">미분계수를 구할 x값</label>
+            <input id="derivativeX" type="number" step="any" placeholder="예: 1.5">
+            <div class="slope-box" id="slopeText">
+                x값을 입력하면 미분계수와 접선이 표시됩니다.
+            </div>
         </div>
     </div>
-
 </div>
 
 <div class="workspace">
-
     <div class="graph-area">
-
-        <div class="coordinate-info" id="coordinateInfo">
-            마우스 좌표: 그래프 위에 커서를 올려주세요.
-        </div>
-
-        <canvas id="graphCanvas"
-                width="800"
-                height="450"></canvas>
-
+        <canvas id="graphCanvas" width="800" height="450"></canvas>
+        <p class="graph-hint">🟢 극대점·극소점　 🟠 x절편·y절편<br>주요 지점을 클릭하면 해당 위치의 미분계수와 접선이 표시됩니다.</p>
     </div>
 
     <div class="point-panel" id="pointPanel">
+        <h3>📍 점 좌표 입력</h3>
+        <p class="help-text">네 점의 좌표를 직접 입력하세요. 네 점의 x좌표는 서로 달라야 합니다.</p>
+        <div id="pointList"></div>
 
-        <h3>📍 점 좌표 목록</h3>
-
-        <div id="pointList">
-            <p class="help-text">
-                그래프를 클릭하여 점을 입력하세요.
-            </p>
-        </div>
-
-        <button id="completeBtn"
-                class="btn btn-complete"
-                style="display:none;"
-                onclick="completeGraph()">
-            ✓ 그래프 완성하기
+        <button id="completeBtn" class="btn btn-complete" onclick="completeGraph()" disabled>
+            ✓ 그래프 생성하기
         </button>
 
-        <p class="help-text">
-            ※ 점 4개를 입력한 후 좌표를 최종 확인하세요.<br>
-            ※ 완료 버튼을 누르면 함수가 생성됩니다.
+        <p class="help-text" id="inputStatus">
+            ※ 네 점을 입력한 뒤 그래프 생성 버튼을 눌러주세요.<br>
+            ※ 그래프 생성 후에도 좌표를 수정하고 다시 업데이트할 수 있습니다.
         </p>
 
     </div>
-
 </div>
 
 <script>
-
 // ==========================================
 // 1. 기본 설정
 // ==========================================
@@ -280,29 +218,19 @@ const canvas = document.getElementById('graphCanvas');
 const ctx = canvas.getContext('2d');
 
 let points = [];
-
-let currentMode = 'EDIT';
 let isCompleted = false;
-
-let isDragging = false;
-let dragIndex = -1;
-
-let mouseX = -1;
-let mouseY = -1;
 
 const centerX = canvas.width / 2;
 const centerY = canvas.height / 2;
-
 const scale = 40;
-
 const MIN_X_DISTANCE = 0.001;
 
+// 입력창의 원본 문자열을 보관
+const pointValues = Array.from({ length: 4 }, () => ({ x: '', y: '' }));
 
 // ==========================================
 // 2. 좌표 변환
 // ==========================================
-
-// 화면 좌표 -> 수학적 좌표
 
 function toMathX(px) {
     return (px - centerX) / scale;
@@ -312,8 +240,6 @@ function toMathY(py) {
     return (centerY - py) / scale;
 }
 
-// 수학적 좌표 -> 화면 좌표
-
 function toScreenX(x) {
     return centerX + x * scale;
 }
@@ -322,866 +248,680 @@ function toScreenY(y) {
     return centerY - y * scale;
 }
 
-
 // ==========================================
-// 3. 라그랑주 보간법
-// ==========================================
-
-function calculateLagrange(x) {
-
-    if (points.length !== 4) return null;
-
-    let total = 0;
-
-    for (let i = 0; i < 4; i++) {
-
-        let term = points[i].y;
-
-        for (let j = 0; j < 4; j++) {
-
-            if (i !== j) {
-
-                term *=
-                    (x - points[j].x) /
-                    (points[i].x - points[j].x);
-
-            }
-
-        }
-
-        total += term;
-
-    }
-
-    return total;
-}
-
-
-// ==========================================
-// 4. 3차함수 계수 계산
+// 3. 좌표 입력창 생성 및 검사
 // ==========================================
 
-// 반환값:
-// [상수항, x계수, x²계수, x³계수]
-
-function calculateCoefficients() {
-
-    let poly = [0, 0, 0, 0];
-
-    for (let i = 0; i < 4; i++) {
-
-        let basis = [1];
-        let denominator = 1;
-
-        for (let j = 0; j < 4; j++) {
-
-            if (i === j) continue;
-
-            let xj = points[j].x;
-
-            let next = [0, 0, 0, 0];
-
-            for (let k = 0; k < basis.length; k++) {
-
-                next[k] -= basis[k] * xj;
-                next[k + 1] += basis[k];
-
-            }
-
-            basis = next;
-
-            denominator *=
-                points[i].x - points[j].x;
-
-        }
-
-        let factor = points[i].y / denominator;
-
-        for (let k = 0; k < 4; k++) {
-
-            poly[k] += basis[k] * factor;
-
-        }
-
-    }
-
-    return poly;
-}
-
-
-// ==========================================
-// 5. 도함수 계산
-// ==========================================
-
-function calculateDerivative(x) {
-
-    const c = calculateCoefficients();
-
-    return c[1] +
-           2 * c[2] * x +
-           3 * c[3] * x * x;
-
-}
-
-
-// ==========================================
-// 6. 함수식 출력
-// ==========================================
-
-function formatFormula() {
-
-    const c = calculateCoefficients();
-
-    let result = '';
-
-    for (let i = 3; i >= 0; i--) {
-
-        if (Math.abs(c[i]) < 0.0001) continue;
-
-        let abs = Math.abs(c[i]);
-        let number = abs.toFixed(2);
-
-        let term = '';
-
-        if (i === 0) {
-            term = number;
-        }
-
-        else if (i === 1) {
-            term = number + 'x';
-        }
-
-        else if (i === 2) {
-            term = number + 'x²';
-        }
-
-        else {
-            term = number + 'x³';
-        }
-
-        if (result === '') {
-
-            result =
-                (c[i] < 0 ? '-' : '') + term;
-
-        } else {
-
-            result +=
-                (c[i] < 0 ? ' - ' : ' + ') + term;
-
-        }
-
-    }
-
-    if (result === '') result = '0';
-
-    document.getElementById('formulaText').className =
-        'formula-box';
-
-    document.getElementById('formulaText').innerText =
-        '함수식: f(x) = ' + result;
-
-}
-
-
-// ==========================================
-// 7. 점 좌표 목록
-// ==========================================
-
-function updatePointList() {
-
-    const panel = document.getElementById('pointPanel');
+function createPointInputs() {
     const list = document.getElementById('pointList');
-    const completeBtn = document.getElementById('completeBtn');
-
-    panel.style.display = 'block';
-
-    completeBtn.style.display =
-        points.length === 4 ? 'block' : 'none';
-
-    if (points.length === 0) {
-
-        list.innerHTML =
-            '<p class="help-text">그래프를 클릭하여 점을 입력하세요.</p>';
-
-        return;
-
-    }
-
     list.innerHTML = '';
 
-    points.forEach((p, index) => {
-
+    for (let i = 0; i < 4; i++) {
         const item = document.createElement('div');
         item.className = 'point-item';
 
         const name = document.createElement('div');
         name.className = 'point-name';
-        name.textContent = 'P' + p.id;
-
+        name.textContent = `P${i + 1}`;
         item.appendChild(name);
 
         ['x', 'y'].forEach(axis => {
-
             const row = document.createElement('div');
             row.className = 'input-row';
 
             const label = document.createElement('label');
-            label.textContent = axis;
+            label.textContent = axis.toUpperCase();
 
             const input = document.createElement('input');
-
             input.type = 'number';
             input.step = 'any';
-            input.value = p[axis].toFixed(2);
-            input.dataset.pointId = p.id;
+            input.placeholder = `${axis.toUpperCase()}값`;
+            input.value = pointValues[i][axis];
+            input.dataset.pointIndex = i;
             input.dataset.axis = axis;
 
-            input.addEventListener('change', () => {
+            input.addEventListener('input', () => {
+                pointValues[i][axis] = input.value;
+                validatePointInputs();
 
-                const value = Number(input.value);
-
-                if (
-                    input.value.trim() === '' ||
-                    !Number.isFinite(value)
-                ) {
-
-                    input.value = p[axis].toFixed(2);
-                    return;
-
-                }
-
-                // x좌표 중복 검사
-
-                if (axis === 'x') {
-
-                    const duplicate = points.some((other, i) =>
-
-                        i !== index &&
-                        Math.abs(other.x - value) < MIN_X_DISTANCE
-
-                    );
-
-                    if (duplicate) {
-
-                        alert('서로 다른 점의 x좌표는 중복될 수 없습니다.');
-
-                        input.value = p.x.toFixed(2);
-                        return;
-
-                    }
-
-                }
-
-                p[axis] = value;
-
-                draw();
-
+                // 그래프 생성 전에는 좌표 한 쌍이 완성된 점을 미리보기로 표시
+                if (!isCompleted) draw();
             });
 
             row.appendChild(label);
             row.appendChild(input);
-
             item.appendChild(row);
-
         });
 
         list.appendChild(item);
-
-    });
-
+    }
 }
 
+function readPointInputs() {
+    const result = [];
 
-// 드래그 중 입력창 값도 동기화
+    for (let i = 0; i < 4; i++) {
+        const xText = pointValues[i].x.trim();
+        const yText = pointValues[i].y.trim();
 
-function syncPointInputs() {
+        if (xText === '' || yText === '') {
+            return { valid: false, message: `P${i + 1}의 x, y좌표를 모두 입력해주세요.` };
+        }
 
-    points.forEach(p => {
+        const x = Number(xText);
+        const y = Number(yText);
 
-        ['x', 'y'].forEach(axis => {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+            return { valid: false, message: `P${i + 1}의 좌표를 올바른 숫자로 입력해주세요.` };
+        }
 
-            const input = document.querySelector(
-                `input[data-point-id="${p.id}"][data-axis="${axis}"]`
-            );
+        result.push({ x, y, id: i + 1 });
+    }
 
-            if (input && document.activeElement !== input) {
-
-                input.value = p[axis].toFixed(2);
-
+    for (let i = 0; i < result.length; i++) {
+        for (let j = i + 1; j < result.length; j++) {
+            if (Math.abs(result[i].x - result[j].x) < MIN_X_DISTANCE) {
+                return {
+                    valid: false,
+                    message: `P${i + 1}과 P${j + 1}의 x좌표가 너무 가깝거나 중복됩니다.`
+                };
             }
+        }
+    }
 
-        });
-
-    });
-
+    return { valid: true, points: result, message: '좌표가 유효합니다.' };
 }
 
+function validatePointInputs() {
+    const result = readPointInputs();
+    const button = document.getElementById('completeBtn');
+    const status = document.getElementById('inputStatus');
+
+    button.disabled = !result.valid;
+    status.textContent = result.message;
+
+    if (result.valid) {
+        status.style.color = '#15803d';
+    } else {
+        status.style.color = '#64748b';
+    }
+}
 
 // ==========================================
-// 8. 완료 버튼
+// 4. 라그랑주 보간법
+// ==========================================
+
+function calculateLagrange(x) {
+    if (points.length !== 4) return null;
+
+    let total = 0;
+
+    for (let i = 0; i < 4; i++) {
+        let term = points[i].y;
+
+        for (let j = 0; j < 4; j++) {
+            if (i !== j) {
+                term *= (x - points[j].x) / (points[i].x - points[j].x);
+            }
+        }
+
+        total += term;
+    }
+
+    return total;
+}
+
+// ==========================================
+// 5. 3차함수 계수 계산
+// 반환값: [상수항, x계수, x²계수, x³계수]
+// ==========================================
+
+function calculateCoefficients() {
+    let poly = [0, 0, 0, 0];
+
+    for (let i = 0; i < 4; i++) {
+        let basis = [1];
+        let denominator = 1;
+
+        for (let j = 0; j < 4; j++) {
+            if (i === j) continue;
+
+            const xj = points[j].x;
+            const next = [0, 0, 0, 0];
+
+            for (let k = 0; k < basis.length; k++) {
+                next[k] -= basis[k] * xj;
+                next[k + 1] += basis[k];
+            }
+
+            basis = next;
+            denominator *= points[i].x - points[j].x;
+        }
+
+        const factor = points[i].y / denominator;
+
+        for (let k = 0; k < 4; k++) {
+            poly[k] += basis[k] * factor;
+        }
+    }
+
+    return poly;
+}
+
+// ==========================================
+// 6. 도함수 계산
+// ==========================================
+
+function calculateDerivative(x) {
+    const c = calculateCoefficients();
+
+    return c[1] + 2 * c[2] * x + 3 * c[3] * x * x;
+}
+
+// ==========================================
+// 7. 함수식 출력
+// ==========================================
+
+function formatFormula() {
+    const c = calculateCoefficients();
+    let result = '';
+
+    for (let i = 3; i >= 0; i--) {
+        if (Math.abs(c[i]) < 0.0001) continue;
+
+        const abs = Math.abs(c[i]);
+        const number = Number(abs.toFixed(2));
+        let term = '';
+
+        if (i === 0) term = number.toString();
+        else if (i === 1) term = `${number}x`;
+        else if (i === 2) term = `${number}x²`;
+        else term = `${number}x³`;
+
+        if (result === '') {
+            result = (c[i] < 0 ? '-' : '') + term;
+        } else {
+            result += (c[i] < 0 ? ' - ' : ' + ') + term;
+        }
+    }
+
+    if (result === '') result = '0';
+
+    const formula = document.getElementById('formulaText');
+    formula.className = 'formula-box';
+    formula.innerText = '함수식: f(x) = ' + result;
+}
+
+// ==========================================
+// 8. 주요 지점 좌표 계산
+// ==========================================
+
+function evaluatePolynomial(c, x) {
+    return ((c[3] * x + c[2]) * x + c[1]) * x + c[0];
+}
+
+function getDerivativeCriticalXs(c) {
+    // f'(x) = 3c3*x^2 + 2c2*x + c1
+    const a = 3 * c[3];
+    const b = 2 * c[2];
+    const d = c[1];
+    const eps = 1e-12;
+
+    if (Math.abs(a) < eps) {
+        if (Math.abs(b) < eps) return [];
+        return [-d / b];
+    }
+
+    const discriminant = b * b - 4 * a * d;
+    if (discriminant <= eps) return [];
+
+    const root = Math.sqrt(discriminant);
+    return [(-b - root) / (2 * a), (-b + root) / (2 * a)].sort((x, y) => x - y);
+}
+
+function findRealRoots(c) {
+    // 도함수의 근으로 구간을 나누면 각 구간에서 함수가 단조이므로
+    // 부호 변화 구간을 이분법으로 안정적으로 찾을 수 있다.
+    const eps = 1e-10;
+    let degree = 3;
+    while (degree > 0 && Math.abs(c[degree]) < eps) degree--;
+
+    if (degree === 0) return [];
+    if (degree === 1) return [-c[0] / c[1]];
+    if (degree === 2) {
+        const a = c[2], b = c[1], d = c[0];
+        const disc = b * b - 4 * a * d;
+        if (disc < -eps) return [];
+        if (Math.abs(disc) <= eps) return [-b / (2 * a)];
+        const r = Math.sqrt(disc);
+        return [(-b - r) / (2 * a), (-b + r) / (2 * a)].sort((x, y) => x - y);
+    }
+
+    const bound = 1 + Math.max(Math.abs(c[0] / c[3]), Math.abs(c[1] / c[3]), Math.abs(c[2] / c[3]));
+    const critical = getDerivativeCriticalXs(c).filter(x => x > -bound && x < bound);
+    const cuts = [-bound, ...critical, bound];
+    const roots = [];
+    const scaleAt = x => Math.max(1, Math.abs(c[0]), Math.abs(c[1] * x), Math.abs(c[2] * x * x), Math.abs(c[3] * x * x * x));
+
+    // 극값에서 함수값이 0이면 중근도 x절편으로 포함한다.
+    for (const x of critical) {
+        if (Math.abs(evaluatePolynomial(c, x)) <= eps * scaleAt(x)) roots.push(x);
+    }
+
+    for (let i = 0; i < cuts.length - 1; i++) {
+        let lo = cuts[i], hi = cuts[i + 1];
+        let flo = evaluatePolynomial(c, lo);
+        let fhi = evaluatePolynomial(c, hi);
+        if (Math.abs(flo) <= eps * scaleAt(lo)) roots.push(lo);
+        if (Math.abs(fhi) <= eps * scaleAt(hi)) roots.push(hi);
+        if (flo === 0 || fhi === 0 || flo * fhi > 0) continue;
+
+        for (let j = 0; j < 100; j++) {
+            const mid = (lo + hi) / 2;
+            const fm = evaluatePolynomial(c, mid);
+            if (Math.abs(fm) <= eps * scaleAt(mid) || Math.abs(hi - lo) < 1e-12) {
+                lo = hi = mid;
+                break;
+            }
+            if (flo * fm <= 0) {
+                hi = mid;
+                fhi = fm;
+            } else {
+                lo = mid;
+                flo = fm;
+            }
+        }
+        roots.push((lo + hi) / 2);
+    }
+
+    return roots.sort((a, b) => a - b).filter((x, i, arr) => i === 0 || Math.abs(x - arr[i - 1]) > 1e-6);
+}
+
+function getKeyPoints() {
+    if (!isCompleted) return [];
+
+    const c = calculateCoefficients();
+    const criticalXs = getDerivativeCriticalXs(c);
+    const keyPoints = [];
+
+    // 극대·극소는 도함수의 서로 다른 두 실근에서만 발생한다.
+    if (criticalXs.length === 2 && Math.abs(c[3]) > 1e-12) {
+        const x1 = criticalXs[0], x2 = criticalXs[1];
+        const y1 = evaluatePolynomial(c, x1);
+        const y2 = evaluatePolynomial(c, x2);
+
+        if (c[3] > 0) {
+            keyPoints.push({ type: '극대점', x: x1, y: y1, color: '#16a34a' });
+            keyPoints.push({ type: '극소점', x: x2, y: y2, color: '#16a34a' });
+        } else {
+            keyPoints.push({ type: '극소점', x: x1, y: y1, color: '#16a34a' });
+            keyPoints.push({ type: '극대점', x: x2, y: y2, color: '#16a34a' });
+        }
+    }
+
+    // 모든 실근을 x절편으로 표시한다.
+    const roots = findRealRoots(c);
+    roots.forEach((x, index) => {
+        keyPoints.push({ type: `x절편${roots.length > 1 ? ` ${index + 1}` : ''}`, x, y: 0, color: '#d97706' });
+    });
+
+    // y절편
+    keyPoints.push({ type: 'y절편', x: 0, y: c[0], color: '#d97706' });
+
+    return keyPoints;
+}
+
+// 그래프 위에 주요 지점을 직접 표시한다.
+function drawKeyPoints() {
+    if (!isCompleted) return;
+
+    const keyPoints = getKeyPoints();
+    keyPoints.forEach(point => {
+        const sx = toScreenX(point.x);
+        const sy = toScreenY(point.y);
+
+        // 그래프 영역 밖에 있는 지점은 표시하지 않는다.
+        if (sx < 0 || sx > canvas.width || sy < 0 || sy > canvas.height) return;
+
+        ctx.save();
+        ctx.fillStyle = point.color;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const coordinate = `(${Number(point.x.toFixed(3))}, ${Number(point.y.toFixed(3))})`;
+        const label = `${point.type} ${coordinate}`;
+        ctx.font = 'bold 11px sans-serif';
+        const textWidth = ctx.measureText(label).width;
+        let labelX = sx + 10;
+        let labelY = sy - 12;
+
+        // 오른쪽 경계를 넘으면 점 왼쪽에 표시한다.
+        if (labelX + textWidth + 8 > canvas.width) labelX = sx - textWidth - 10;
+        // 위쪽 경계를 넘으면 점 아래에 표시한다.
+        if (labelY - 13 < 0) labelY = sy + 20;
+
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillRect(labelX - 3, labelY - 12, textWidth + 6, 16);
+        ctx.fillStyle = point.color;
+        ctx.fillText(label, labelX, labelY);
+        ctx.restore();
+    });
+}
+
+// ==========================================
+// 9. 그래프 생성 및 업데이트
 // ==========================================
 
 function completeGraph() {
+    const result = readPointInputs();
 
-    if (points.length !== 4) return;
-    if (isCompleted) return;
+    if (!result.valid) {
+        alert(result.message);
+        validatePointInputs();
+        return;
+    }
 
+    points = result.points;
     isCompleted = true;
 
+    document.getElementById('slopeContainer').style.display = 'block';
+    document.getElementById('completeBtn').textContent = '✓ 그래프 업데이트하기';
+    document.getElementById('inputStatus').textContent =
+        '좌표를 수정한 뒤 이 버튼을 누르면 그래프가 업데이트됩니다.';
+
     draw();
-
 }
-
 
 // ==========================================
 // 9. 격자 및 XY축
 // ==========================================
 
 function drawGrid() {
-
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 1;
 
     // 세로 격자
-
     for (let x = 0; x <= canvas.width; x += scale) {
-
         ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, canvas.height);
         ctx.stroke();
-
     }
 
-    // 가로 격자
-    const gridOffsetY = 24; // 이동량 (픽셀)
+    // 가로 격자: 기존 보정값 24px 유지
+    const gridOffsetY = 24;
 
     for (let y = 0; y <= canvas.height; y += scale) {
-
         const shiftedY = y + gridOffsetY;
 
         ctx.beginPath();
         ctx.moveTo(0, shiftedY);
         ctx.lineTo(canvas.width, shiftedY);
         ctx.stroke();
-
     }
 
     // XY축
-
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 2;
-
     ctx.beginPath();
-
     ctx.moveTo(0, centerY);
     ctx.lineTo(canvas.width, centerY);
-
     ctx.moveTo(centerX, 0);
     ctx.lineTo(centerX, canvas.height);
-
     ctx.stroke();
 
     // 눈금 숫자
-
     ctx.fillStyle = '#475569';
     ctx.font = '12px sans-serif';
 
     for (let i = -10; i <= 10; i++) {
-
         if (i === 0) continue;
 
         const x = toScreenX(i);
-
         if (x >= 0 && x <= canvas.width) {
-
-            ctx.fillText(
-                i,
-                x - 4,
-                centerY + 17
-            );
-
+            ctx.fillText(i, x - 4, centerY + 17);
         }
 
         const y = toScreenY(i);
-
         if (y >= 0 && y <= canvas.height) {
-
-            ctx.fillText(
-                i,
-                centerX + 8,
-                y + 4
-            );
-
+            ctx.fillText(i, centerX + 8, y + 4);
         }
-
     }
 
     // 축 이름
-
     ctx.fillStyle = '#334155';
     ctx.font = 'bold 13px sans-serif';
-
     ctx.fillText('O', centerX - 15, centerY + 15);
     ctx.fillText('X', canvas.width - 15, centerY - 10);
     ctx.fillText('Y', centerX + 10, 15);
-
 }
-
 
 // ==========================================
 // 10. 점 표시
 // ==========================================
 
 function drawPoints() {
-
     points.forEach(p => {
-
-        const x = toScreenX(p.x);
-        const y = toScreenY(p.y);
-
-        ctx.fillStyle = '#0077ff';
-
-        ctx.beginPath();
-
-        ctx.arc(
-            x,
-            y,
-            6,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fill();
-
-        ctx.fillStyle = '#475569';
-        ctx.font = 'bold 12px sans-serif';
-
-        ctx.fillText(
-            'P' + p.id,
-            x + 10,
-            y - 10
-        );
-
+        drawPoint(p);
     });
-
 }
 
+// 좌표 입력 중 미리보기 점과 완성된 그래프의 점이 같은 모양을 사용
+function drawPoint(p) {
+    const x = toScreenX(p.x);
+    const y = toScreenY(p.y);
+
+    ctx.fillStyle = '#0077ff';
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('P' + p.id, x + 10, y - 10);
+}
+
+// 그래프 생성 전: x, y가 모두 입력된 점만 즉시 표시
+function drawPreviewPoints() {
+    for (let i = 0; i < pointValues.length; i++) {
+        const xText = pointValues[i].x.trim();
+        const yText = pointValues[i].y.trim();
+
+        if (xText === '' || yText === '') continue;
+
+        const x = Number(xText);
+        const y = Number(yText);
+
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+
+        drawPoint({ x, y, id: i + 1 });
+    }
+}
 
 // ==========================================
 // 11. 함수 그래프
 // ==========================================
 
 function drawFunction() {
-
     if (!isCompleted) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, canvas.width, canvas.height);
+    ctx.clip();
 
     ctx.strokeStyle = '#1e40af';
     ctx.lineWidth = 3;
-
     ctx.beginPath();
 
+    let started = false;
+
     for (let px = 0; px <= canvas.width; px++) {
-
         const x = toMathX(px);
-
         const y = calculateLagrange(x);
-
         const py = toScreenY(y);
 
-        if (px === 0) {
-
-            ctx.moveTo(px, py);
-
-        } else {
-
-            ctx.lineTo(px, py);
-
+        if (!Number.isFinite(py)) {
+            started = false;
+            continue;
         }
 
+        if (!started) {
+            ctx.moveTo(px, py);
+            started = true;
+        } else {
+            ctx.lineTo(px, py);
+        }
     }
 
     ctx.stroke();
-
+    ctx.restore();
 }
 
-
 // ==========================================
-// 12. 실시간 접선
+// 12. 입력한 x값에서 접선과 미분계수 표시
 // ==========================================
 
 function drawTangent() {
+    if (!isCompleted) return;
 
-    if (
-        !isCompleted ||
-        currentMode !== 'DIFF' ||
-        mouseX < 0 ||
-        mouseX > canvas.width ||
-        mouseY < 0 ||
-        mouseY > canvas.height
-    ) return;
+    const input = document.getElementById('derivativeX');
+    const xText = input.value.trim();
 
-    const x = toMathX(mouseX);
+    if (xText === '') {
+        document.getElementById('slopeText').textContent =
+            'x값을 입력하면 미분계수와 접선이 표시됩니다.';
+        return;
+    }
+
+    const x = Number(xText);
+
+    if (!Number.isFinite(x)) {
+        document.getElementById('slopeText').textContent =
+            '올바른 x값을 입력해주세요.';
+        return;
+    }
 
     const y = calculateLagrange(x);
-
     const slope = calculateDerivative(x);
 
-    // 접선의 방정식:
-    // Y = f(x0) + f'(x0)(X-x0)
+    if (!Number.isFinite(y) || !Number.isFinite(slope)) {
+        document.getElementById('slopeText').textContent =
+            '이 x값에서는 계산할 수 없습니다.';
+        return;
+    }
 
     const leftX = toMathX(0);
     const rightX = toMathX(canvas.width);
+    const leftY = y + slope * (leftX - x);
+    const rightY = y + slope * (rightX - x);
 
-    const leftY =
-        y + slope * (leftX - x);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, canvas.width, canvas.height);
+    ctx.clip();
 
-    const rightY =
-        y + slope * (rightX - x);
-
+    // 접선
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2;
-
     ctx.beginPath();
-
-    ctx.moveTo(
-        0,
-        toScreenY(leftY)
-    );
-
-    ctx.lineTo(
-        canvas.width,
-        toScreenY(rightY)
-    );
-
+    ctx.moveTo(0, toScreenY(leftY));
+    ctx.lineTo(canvas.width, toScreenY(rightY));
     ctx.stroke();
 
     // 접점
-
+    const screenX = toScreenX(x);
     const screenY = toScreenY(y);
 
     ctx.fillStyle = '#ff3366';
-
     ctx.beginPath();
-
-    ctx.arc(
-        mouseX,
-        screenY,
-        5,
-        0,
-        Math.PI * 2
-    );
-
+    ctx.arc(screenX, screenY, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // 좌표 표시
-
+    // 접점 좌표
     ctx.fillStyle = '#1e40af';
     ctx.font = 'bold 13px sans-serif';
-
     ctx.fillText(
         `(${x.toFixed(2)}, ${y.toFixed(2)})`,
-        mouseX + 12,
+        screenX + 12,
         screenY - 10
     );
 
-    // 미분계수 표시
+    ctx.restore();
 
     document.getElementById('slopeText').innerText =
-
-        `실시간 미분: f'(${x.toFixed(2)}) = ${slope.toFixed(3)}`;
-
+        `함수값: f(${x}) = ${y.toFixed(3)}\n미분계수: f'(${x}) = ${slope.toFixed(3)}`;
 }
-
 
 // ==========================================
 // 13. 전체 그래프 갱신
 // ==========================================
 
 function draw() {
-
-    ctx.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     drawGrid();
 
     if (isCompleted) {
-
         formatFormula();
         drawFunction();
-
+        drawPoints();
+        drawTangent();
+        drawKeyPoints();
     } else {
-
-        document.getElementById('formulaText').className =
-            'formula-box formula-waiting';
-
-        document.getElementById('formulaText').innerText =
-
-            `함수식: 점 입력 대기 중... (${points.length}/4)`;
-
+        drawPreviewPoints();
     }
-
-    drawPoints();
-
-    drawTangent();
-
-    syncPointInputs();
-
 }
 
-
 // ==========================================
-// 14. 모드 변경
-// ==========================================
-
-function setMode(mode) {
-
-    if (mode === 'DIFF' && !isCompleted) {
-
-        alert('그래프 완성 버튼을 먼저 눌러주세요!');
-
-        return;
-
-    }
-
-    currentMode = mode;
-
-    document.getElementById('btnEdit').className =
-
-        mode === 'EDIT'
-        ? 'btn btn-active'
-        : 'btn btn-inactive';
-
-    document.getElementById('btnDiff').className =
-
-        mode === 'DIFF'
-        ? 'btn btn-active'
-        : 'btn btn-inactive';
-
-    document.getElementById('slopeContainer').style.display =
-
-        mode === 'DIFF'
-        ? 'block'
-        : 'none';
-
-    canvas.style.cursor =
-
-        mode === 'EDIT'
-        ? 'crosshair'
-        : 'pointer';
-
-    draw();
-
-}
-
-
-// ==========================================
-// 15. 마우스 좌표 계산
+// 14. 미분계수 x값 입력 이벤트
 // ==========================================
 
-function getMousePosition(e) {
+document.getElementById('derivativeX').addEventListener('input', () => {
+    if (isCompleted) draw();
+});
+
+// 그래프 위 주요 지점을 클릭하면 실제 계산값을 미분계수 입력창에 전달
+canvas.addEventListener('click', event => {
+    if (!isCompleted) return;
 
     const rect = canvas.getBoundingClientRect();
+    const canvasX = (event.clientX - rect.left) * (canvas.width / rect.width);
+    const canvasY = (event.clientY - rect.top) * (canvas.height / rect.height);
 
-    return {
+    const clickedPoint = getKeyPoints()
+        .map(point => ({
+            ...point,
+            screenX: toScreenX(point.x),
+            screenY: toScreenY(point.y)
+        }))
+        .filter(point => point.screenX >= 0 && point.screenX <= canvas.width && point.screenY >= 0 && point.screenY <= canvas.height)
+        .map(point => ({
+            ...point,
+            distance: Math.hypot(point.screenX - canvasX, point.screenY - canvasY)
+        }))
+        .filter(point => point.distance <= 13)
+        .sort((a, b) => a.distance - b.distance)[0];
 
-        x:
-            (e.clientX - rect.left) *
-            canvas.width / rect.width,
+    if (!clickedPoint) return;
 
-        y:
-            (e.clientY - rect.top) *
-            canvas.height / rect.height
-
-    };
-
-}
-
-
-// ==========================================
-// 16. 마우스 클릭
-// ==========================================
-
-canvas.addEventListener('mousedown', e => {
-
-    const pos = getMousePosition(e);
-
-    const mX = pos.x;
-    const mY = pos.y;
-
-    // 아직 네 점을 입력하지 않은 경우
-
-    if (!isCompleted && points.length < 4) {
-
-        const x = toMathX(mX);
-        const y = toMathY(mY);
-
-        // 중복 x좌표 방지
-
-        if (points.some(p =>
-            Math.abs(p.x - x) < MIN_X_DISTANCE
-        )) {
-
-            alert('다른 x좌표에 점을 찍어주세요!');
-            return;
-
-        }
-
-        points.push({
-
-            x: x,
-            y: y,
-            id: points.length + 1
-
-        });
-
-        updatePointList();
-
-        draw();
-
-        return;
-
-    }
-
-    // 점 이동 모드
-
-    if (currentMode === 'EDIT') {
-
-        let closest = Infinity;
-        let selected = -1;
-
-        points.forEach((p, index) => {
-
-            const dx = toScreenX(p.x) - mX;
-            const dy = toScreenY(p.y) - mY;
-
-            const dist = Math.sqrt(
-                dx * dx + dy * dy
-            );
-
-            if (dist < closest) {
-
-                closest = dist;
-                selected = index;
-
-            }
-
-        });
-
-        if (closest <= 15) {
-
-            isDragging = true;
-            dragIndex = selected;
-
-        }
-
-    }
-
+    const derivativeInput = document.getElementById('derivativeX');
+    derivativeInput.value = String(clickedPoint.x);
+    derivativeInput.dispatchEvent(new Event('input', { bubbles: true }));
+    derivativeInput.focus();
 });
 
-
 // ==========================================
-// 17. 마우스 이동
-// ==========================================
-
-canvas.addEventListener('mousemove', e => {
-
-    const pos = getMousePosition(e);
-
-    mouseX = pos.x;
-    mouseY = pos.y;
-
-    const x = toMathX(mouseX);
-    const y = toMathY(mouseY);
-
-    document.getElementById('coordinateInfo').innerText =
-
-        `마우스 좌표: (${x.toFixed(2)}, ${y.toFixed(2)})`;
-
-    // 점 이동
-
-    if (
-        currentMode === 'EDIT' &&
-        isDragging &&
-        dragIndex !== -1
-    ) {
-
-        const newX = x;
-        const newY = y;
-
-        // 다른 점과 x좌표가 겹치는지 확인
-
-        const duplicate = points.some((p, index) =>
-
-            index !== dragIndex &&
-            Math.abs(p.x - newX) < MIN_X_DISTANCE
-
-        );
-
-        if (!duplicate) {
-
-            points[dragIndex].x = newX;
-            points[dragIndex].y = newY;
-
-        } else {
-
-            // x좌표만 유지하고 y좌표는 이동 허용
-
-            points[dragIndex].y = newY;
-
-        }
-
-        draw();
-
-    }
-
-    else if (currentMode === 'DIFF') {
-
-        draw();
-
-    }
-
-});
-
-
-// ==========================================
-// 18. 마우스 놓기
+// 15. 최초 실행
 // ==========================================
 
-canvas.addEventListener('mouseup', () => {
-
-    isDragging = false;
-    dragIndex = -1;
-
-});
-
-canvas.addEventListener('mouseleave', () => {
-
-    isDragging = false;
-    dragIndex = -1;
-
-    mouseX = -1;
-    mouseY = -1;
-
-    document.getElementById('coordinateInfo').innerText =
-        '마우스 좌표: 그래프 바깥';
-
-    draw();
-
-});
-
-
-// ==========================================
-// 19. 최초 실행
-// ==========================================
-
+createPointInputs();
+validatePointInputs();
 draw();
-
 </script>
 
 </body>
